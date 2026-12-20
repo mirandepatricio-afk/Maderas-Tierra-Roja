@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador de Presupuestos - Maderas Tierra Roja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --surface: #ffffff;
+    --surface-soft: #fbf9f5;
+    --wood-900: #2b1d12;
+    --wood-800: #432d1c;
+    --wood-700: #5c3e26;
+    --wood-600: #7a5232;
+    --wood-200: #e5d8c8;
+    --wood-100: #f2ebe1;
+    --amber-600: #b45309;
+    --amber-100: #fef3c7;
+    --green-600: #15803d;
+    --green-700: #166534;
+    --green-100: #dcfce7;
+    --blue-600: #1d4ed8;
+    --blue-100: #dbeafe;
+    --red-600: #b91c1c;
+    --red-100: #fee2e2;
+    --text: #1f1916;
+    --muted: #6b5e54;
+    --border: #e2d9ce;
+    --radius: 14px;
+    --shadow: 0 6px 20px rgba(43, 29, 18, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 48px;
+  }
+
+  /* Header / Navbar */
+  .topbar {
+    background: linear-gradient(135deg, var(--wood-900) 0%, var(--wood-800) 100%);
+    color: #fff;
+    padding: 16px 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.14);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.28rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .brand-sub {
+    font-size: 0.78rem;
+    color: #e5d8c8;
+    margin-top: 2px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    background: rgba(0,0,0,0.25);
+    padding: 5px;
+    border-radius: 12px;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: #e5d8c8;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-tab.active {
+    background: #fff;
+    color: var(--wood-900);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .container {
+    max-width: 1240px;
+    margin: 22px auto 0;
+    padding: 0 18px;
+  }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--wood-100);
+  }
+  .card-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--wood-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Grid helpers */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 900px) {
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* Form controls */
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 0.77rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #d6cbbe;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--text);
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--wood-600);
+    box-shadow: 0 0 0 3px rgba(122, 82, 50, 0.14);
+  }
+  input[readonly] {
+    background: var(--surface-soft);
+    color: var(--muted);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.87rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-decoration: none;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--wood-800); color: #fff; }
+  .btn-primary:hover { background: var(--wood-900); }
+  .btn-secondary { background: var(--wood-100); color: var(--wood-900); border-color: var(--wood-200); }
+  .btn-secondary:hover { background: var(--wood-200); }
+  .btn-whatsapp { background: #16a34a; color: #fff; }
+  .btn-whatsapp:hover { background: #15803d; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-amber:hover { background: #b45309; }
+  .btn-danger { background: var(--red-100); color: var(--red-600); }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+  /* Payment Cards */
+  .pay-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 720px) {
+    .pay-options { grid-template-columns: 1fr; }
+  }
+  .pay-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    cursor: pointer;
+    background: var(--surface-soft);
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .pay-card:hover { border-color: var(--wood-600); }
+  .pay-card.selected {
+    border-color: var(--wood-800);
+    background: #fffdf9;
+    box-shadow: 0 4px 14px rgba(67, 45, 28, 0.1);
+  }
+  .pay-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .pay-card-title { font-weight: 700; font-size: 0.95rem; color: var(--wood-900); }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge-green { background: var(--green-100); color: var(--green-700); }
+  .badge-amber { background: var(--amber-100); color: var(--amber-600); }
+  .badge-blue { background: var(--blue-100); color: var(--blue-600); }
+  .pay-card-amount {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--wood-900);
+  }
+  .pay-card-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  /* Quick Toolbar & Categories */
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cat-pill {
+    border: 1px solid var(--wood-200);
+    background: var(--surface-soft);
+    color: var(--wood-800);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cat-pill.active, .cat-pill:hover {
+    background: var(--wood-800);
+    color: #fff;
+    border-color: var(--wood-800);
+  }
+
+  /* Quote Table */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+  }
+  th {
+    background: var(--wood-100);
+    color: var(--wood-900);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 10px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--wood-200);
+  }
+  td {
+    padding: 8px 8px;
+    border-bottom: 1px solid #efe9e0;
+    vertical-align: middle;
+    font-size: 0.9rem;
+  }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
+
+  /* Autocomplete dropdown */
+  .prod-search-box { position: relative; }
+  .autocomplete-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1px solid var(--wood-600);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.16);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 60;
+    display: none;
+  }
+  .autocomplete-list.open { display: block; }
+  .ac-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #f3efe9;
+    font-size: 0.86rem;
+  }
+  .ac-item:hover, .ac-item.highlighted { background: var(--wood-100); }
+  .ac-code {
+    font-weight: 700;
+    color: var(--wood-700);
+    background: var(--wood-100);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+  }
+  .ac-price { font-weight: 700; color: var(--green-700); white-space: nowrap; }
+
+  /* Summary Box */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 18px;
+    margin-top: 18px;
+  }
+  @media (max-width: 820px) {
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+  .totals-panel {
+    background: var(--surface-soft);
+    border: 1px solid var(--wood-200);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 0.92rem;
+  }
+  .total-row.grand {
+    border-top: 2px solid var(--wood-800);
+    margin-top: 8px;
+    padding-top: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--wood-900);
+  }
+
+  /* Compact Commercial Data Grid (No empty spaces!) */
+  .admin-top-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  @media (max-width: 900px) {
+    .admin-top-grid { grid-template-columns: 1fr; }
+  }
+  .compact-panel {
+    background: var(--surface-soft);
+    border: 1px solid var(--wood-200);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .panel-subtitle {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--wood-800);
+    border-bottom: 1px solid var(--wood-200);
+    padding-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .preview-header-box {
+    background: #fff;
+    border: 1.5px dashed var(--wood-600);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.84rem;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 17, 11, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--wood-900);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.25s ease;
+    z-index: 200;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Print Styles */
+  .print-only { display: none; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .topbar, .no-print, .nav-tabs, .toolbar-row, .pay-options, .btn, .modal-backdrop, .toast { display: none !important; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .card { box-shadow: none; border: none; padding: 0; margin: 0; }
+    .print-only { display: block !important; }
+    input, select, textarea { border: none !important; padding: 2px 0 !important; background: transparent !important; }
+    th { background: #f3ece2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f8cb9c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 19L19 3l2 2L5 21H3v-2z"/>
+          <path d="M14 6l4 4"/>
+          <path d="M8 12l2 2"/>
+          <path d="M11 9l2 2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title" id="topBrandName">Maderas Tierra Roja</div>
+        <div class="brand-sub" id="topBrandSub">CUIT 20-24401546-9 · Presupuestos y Venta de Maderas</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="mainNavTabs">
+      <button class="nav-tab active" data-tab="simulador" onclick="switchTab('simulador')">📋 Presupuesto</button>
+      <button class="nav-tab" data-tab="historial" onclick="switchTab('historial')">🗂️ Historial (<span id="histCount">0</span>)</button>
+      <button class="nav-tab" data-tab="admin" onclick="switchTab('admin')">⚙️ Precios y Config.</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- =========================================================
+       SECCIÓN 1: SIMULADOR DE PRESUPUESTOS
+       ========================================================= -->
+  <section id="view-simulador" class="view-section active">
+
+    <!-- Encabezado de impresión limpio -->
+    <div class="print-only" style="border-bottom: 2px solid #2b1d12; padding-bottom: 12px; margin-bottom: 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <h1 style="font-family:'Fraunces',serif; font-size:20px; color:#2b1d12;" id="printCompanyName">Maderas Tierra Roja</h1>
+          <div style="font-size:12px; color:#4b3f35;" id="printCompanyMeta">Razón Social: Eugenio Zimmermann · CUIT: 20-24401546-9</div>
+        </div>
+        <div style="text-align:right; font-size:12px;">
+          <strong style="font-size:15px;">PRESUPUESTO N° <span id="printQuoteNum">0001</span></strong><br/>
+          Fecha: <span id="printDate"></span> · Válido hasta: <span id="printValidUntil"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Datos del Presupuesto y Cliente -->
+    <div class="card">
+      <div class="card-header no-print">
+        <div class="card-title">🪵 Nuevo Presupuesto</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="openModal('modalTecho')">📐 Calcular Techo / Pared (m²)</button>
+          <button class="btn btn-secondary btn-sm" onclick="openModal('modalCortes')">✂️ Calcular Cortes</button>
+          <button class="btn btn-secondary btn-sm" onclick="nuevoPresupuesto()">✨ Limpiar / Nuevo</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 14px;">
+        <div class="field">
+          <label>Presupuesto N°</label>
+          <input type="text" id="quoteNumber" value="0001" />
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="quoteDate" onchange="updateValidDate()" />
+        </div>
+        <div class="field">
+          <label>Validez hasta</label>
+          <input type="date" id="quoteValid" />
+        </div>
+        <div class="field">
+          <label>Modalidad de Entrega</label>
+          <select id="deliveryMode" onchange="toggleDeliveryZone()">
+            <option value="retira">Retira en Maderera</option>
+            <option value="envio">Envío a Domicilio</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="field">
+          <label>Cliente / Obra</label>
+          <input type="text" id="clientName" placeholder="Ej: Toni Salazar" value="TONI SALAZAR" />
+        </div>
+        <div class="field">
+          <label>CUIT / DNI</label>
+          <input type="text" id="clientCuit" placeholder="Opcional" />
+        </div>
+        <div class="field">
+          <label>Teléfono WhatsApp</label>
+          <input type="tel" id="clientPhone" placeholder="Ej: 2241..." />
+        </div>
+        <div class="field">
+          <label id="lblClientAddress">Dirección / Zona de Entrega</label>
+          <input type="text" id="clientAddress" placeholder="Localidad o calle" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Selector Visual de Condición de Venta -->
+    <div class="card no-print" style="padding: 16px 20px;">
+      <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">
+        Seleccioná la Condición de Venta (actualiza todos los precios al instante):
+      </div>
+      <div class="pay-options">
+        <div class="pay-card selected" id="payCard-efectivo" onclick="setPaymentMethod('efectivo')">
+          <div class="pay-card-top">
+            <span class="pay-card-title">💵 Efectivo / Transferencia</span>
+            <span class="badge badge-green" id="badgeSavings">Mejor precio</span>
+          </div>
+          <div class="pay-card-amount" id="previewTotalEfectivo">$ 0,00</div>
+          <div class="pay-card-sub">Precio lista contado</div>
+        </div>
+
+        <div class="pay-card" id="payCard-cuotas3" onclick="setPaymentMethod('cuotas3')">
+          <div class="pay-card-top">
+            <span class="pay-card-title">💳 Tarjeta 3 Cuotas</span>
+            <span class="badge badge-amber">+15%</span>
+          </div>
+          <div class="pay-card-amount" id="previewTotal3">$ 0,00</div>
+          <div class="pay-card-sub" id="previewSub3">3 cuotas de $ 0,00</div>
+        </div>
+
+        <div class="pay-card" id="payCard-cuotas6" onclick="setPaymentMethod('cuotas6')">
+          <div class="pay-card-top">
+            <span class="pay-card-title">💳 Tarjeta 6 Cuotas</span>
+            <span class="badge badge-blue">+25%</span>
+          </div>
+          <div class="pay-card-amount" id="previewTotal6">$ 0,00</div>
+          <div class="pay-card-sub" id="previewSub6">6 cuotas de $ 0,00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detalle de Materiales -->
+    <div class="card">
+      <div class="toolbar-row no-print">
+        <div class="cat-pills" id="categoryPills">
+          <button class="cat-pill active" onclick="setCategoryFilter('ALL', this)">Todos (54)</button>
+          <button class="cat-pill" onclick="setCategoryFilter('Tirantes y Vigas', this)">Tirantes y Vigas</button>
+          <button class="cat-pill" onclick="setCategoryFilter('Tablas', this)">Tablas</button>
+          <button class="cat-pill" onclick="setCategoryFilter('Clavadores', this)">Clavadores</button>
+          <button class="cat-pill" onclick="setCategoryFilter('Machimbres y Placas', this)">Machimbres / Fenólico</button>
+          <button class="cat-pill" onclick="setCategoryFilter('Insumos y Flete', this)">Aislantes / Curador / Flete</button>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="addFleteQuick()">🚚 + Agregar Flete</button>
+          <button class="btn btn-primary btn-sm" onclick="addQuoteRow()">+ Agregar Fila</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:76px;">Cód.</th>
+              <th style="width:82px;" class="center">Cant.</th>
+              <th>Descripción del Material</th>
+              <th style="width:74px;" class="center">Un. M.</th>
+              <th style="width:96px;" class="center">MTs / Un.</th>
+              <th style="width:132px;" class="num">Precio Unit.</th>
+              <th style="width:142px;" class="num">Subtotal</th>
+              <th style="width:44px;" class="center no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="quoteTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Resumen Económico y Acciones -->
+      <div class="summary-grid">
+        <div>
+          <div class="field" style="margin-bottom:12px;">
+            <label>Observaciones / Notas del Presupuesto</label>
+            <textarea id="quoteNotes" rows="2" placeholder="Ej: Madera cepillada seca. Entrega coordinada con 24 hs de anticipación."></textarea>
+          </div>
+
+          <div style="background:var(--wood-100); border:1px solid var(--wood-200); border-radius:12px; padding:12px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--wood-700);">Datos para Transferencia</div>
+              <div style="font-size:0.9rem; font-weight:700; color:var(--wood-900);" id="boxAliasText">Alias: MADERAS.TIERRAROJA</div>
+              <div style="font-size:0.78rem; color:var(--muted);" id="boxBankText">Titular: Eugenio Zimmermann · CUIT 20-24401546-9</div>
+            </div>
+            <button class="btn btn-secondary btn-sm no-print" onclick="copyAlias()">📋 Copiar Alias</button>
+          </div>
+        </div>
+
+        <div class="totals-panel">
+          <div class="total-row">
+            <span>Subtotal Materiales:</span>
+            <strong id="sumSubtotal">$ 0,00</strong>
+          </div>
+
+          <div class="total-row no-print" id="discountRow">
+            <span>Descuento Efectivo (%):</span>
+            <div style="width:92px;">
+              <input type="number" id="discountPercent" min="0" max="50" step="1" value="0" style="padding:4px 8px; text-align:right;" oninput="recalculateAll()" />
+            </div>
+          </div>
+
+          <div class="total-row" id="discountAmountRow" style="display:none; color:var(--green-700);">
+            <span>Descuento aplicado:</span>
+            <strong id="sumDiscount">- $ 0,00</strong>
+          </div>
+
+          <div class="total-row grand">
+            <span>TOTAL (<span id="lblPayModeSummary">Efectivo</span>):</span>
+            <span id="sumGrandTotal">$ 0,00</span>
+          </div>
+
+          <div class="total-row" id="installmentDetailRow" style="display:none; color:var(--amber-600); font-weight:600;">
+            <span>Plan de cuotas:</span>
+            <span id="sumInstallmentText"></span>
+          </div>
+
+          <div class="total-row no-print" style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--wood-200);">
+            <span>Seña / Anticipo ($):</span>
+            <div style="width:130px;">
+              <input type="number" id="depositAmount" min="0" step="100" value="0" style="padding:4px 8px; text-align:right;" oninput="recalculateAll()" />
+            </div>
+          </div>
+
+          <div class="total-row" id="balanceRow" style="display:none; color:var(--wood-900); font-weight:700;">
+            <span>Saldo restante contra entrega:</span>
+            <span id="sumBalance">$ 0,00</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;" class="no-print">
+            <button class="btn btn-whatsapp" onclick="sendWhatsApp()">📲 Enviar WhatsApp</button>
+            <button class="btn btn-primary" onclick="imprimirPresupuesto()">🖨️ Guardar PDF / Imprimir</button>
+            <button class="btn btn-secondary" onclick="saveQuoteToHistory()">💾 Guardar en Historial</button>
+            <button class="btn btn-secondary" onclick="copyClientCatalogLink()">🔗 Link Vista Cliente</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="print-only" style="margin-top:34px; display:flex; justify-content:space-between; font-size:12px; color:#555;">
+        <div>Precios sujetos a modificación pasada la fecha de validez.</div>
+        <div style="border-top:1px solid #444; width:220px; text-align:center; padding-top:4px;">Firma y Aclaración</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECCIÓN 2: HISTORIAL DE PRESUPUESTOS
+       ========================================================= -->
+  <section id="view-historial" class="view-section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🗂️ Presupuestos Guardados</div>
+        <button class="btn btn-danger btn-sm" onclick="clearHistory()">🗑️ Vaciar Historial</button>
+      </div>
+      <div id="historyContainer"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECCIÓN 3: ADMINISTRACIÓN DE PRECIOS Y CONFIGURACIÓN
+       ========================================================= -->
+  <section id="view-admin" class="view-section">
+
+    <!-- Bloque de bloqueo con clave -->
+    <div class="card" id="adminLockCard" style="max-width:440px; margin: 30px auto; text-align:center;">
+      <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
+      <h2 style="font-family:'Fraunces',serif; font-size:1.2rem; margin-bottom:6px;">Panel Protegido</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">Ingresá la clave de administración para editar precios, márgenes de cuotas y datos comerciales (clave por defecto: <strong>1234</strong>).</p>
+      <div style="display:flex; gap:8px;">
+        <input type="password" id="adminPassInput" placeholder="Clave..." onkeydown="if(event.key==='Enter') unlockAdmin()" />
+        <button class="btn btn-primary" onclick="unlockAdmin()">Entrar</button>
+      </div>
+    </div>
+
+    <!-- Contenido Admin Desbloqueado -->
+    <div id="adminUnlockedContent" style="display:none;">
+
+      <!-- DATOS COMERCIALES COMPACTOS (SIN ESPACIOS EN BLANCO) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏪 Datos Comerciales y Configuración</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="lockAdmin()">🔒 Bloquear</button>
+            <button class="btn btn-primary btn-sm" onclick="saveSettings()">💾 Guardar Configuración</button>
+          </div>
+        </div>
+
+        <div class="admin-top-grid">
+          <!-- Columna Izquierda: Identidad y Cobros -->
+          <div class="compact-panel">
+            <div class="panel-subtitle">
+              <span>Identidad del Comercio y Cobros</span>
+              <span style="font-size:0.74rem; color:var(--muted);">Aparece en encabezado y PDF</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>Nombre Comercial / Fantasía</label>
+                <input type="text" id="cfgBrandName" oninput="updateSettingsPreview()" />
+              </div>
+              <div class="field">
+                <label>Razón Social</label>
+                <input type="text" id="cfgRazonSocial" oninput="updateSettingsPreview()" />
+              </div>
+              <div class="field">
+                <label>CUIT</label>
+                <input type="text" id="cfgCuit" oninput="updateSettingsPreview()" />
+              </div>
+              <div class="field">
+                <label>Teléfono / WhatsApp Propio</label>
+                <input type="text" id="cfgPhone" oninput="updateSettingsPreview()" />
+              </div>
+              <div class="field">
+                <label>Dirección del Local</label>
+                <input type="text" id="cfgAddress" oninput="updateSettingsPreview()" />
+              </div>
+              <div class="field">
+                <label>Alias / CBU para Transferencias</label>
+                <input type="text" id="cfgAlias" oninput="updateSettingsPreview()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Reglas de Financiación, Validez y Vista Previa -->
+          <div class="compact-panel">
+            <div class="panel-subtitle">
+              <span>Reglas de Venta y Vista Previa</span>
+              <span class="badge badge-green">Activo</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label>Recargo 3 Cuotas (%)</label>
+                <input type="number" id="cfgRate3" step="0.5" />
+              </div>
+              <div class="field">
+                <label>Recargo 6 Cuotas (%)</label>
+                <input type="number" id="cfgRate6" step="0.5" />
+              </div>
+              <div class="field">
+                <label>Validez (días)</label>
+                <input type="number" id="cfgValidDays" min="1" max="60" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>Nueva Clave Admin</label>
+                <input type="text" id="cfgAdminPass" />
+              </div>
+              <div class="field">
+                <label>Google Sheets CSV (Opcional)</label>
+                <input type="url" id="cfgSheetUrl" placeholder="https://docs.google.com/...output=csv" />
+              </div>
+            </div>
+
+            <!-- Vista previa compacta en vivo -->
+            <div class="preview-header-box">
+              <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--wood-700); margin-bottom:3px;">Vista previa en presupuesto:</div>
+              <div style="font-weight:700; color:var(--wood-900);" id="prevComercioLine">Maderas Tierra Roja</div>
+              <div style="font-size:0.78rem; color:var(--muted);" id="prevComercioSub">Razón Social: Eugenio Zimmermann · CUIT: 20-24401546-9 · Alias: MADERAS.TIERRAROJA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HERRAMIENTAS MASIVAS Y LISTADO DE PRECIOS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 Listado de Precios (54 Artículos)</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-amber btn-sm" onclick="openModal('modalAumento')">📈 Aumento Masivo (%)</button>
+            <button class="btn btn-secondary btn-sm" onclick="syncFromGoogleSheet()">🔄 Sincronizar Google Sheets</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportBackupJSON()">⬇️ Respaldo JSON</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modalNuevoProd')">+ Nuevo Producto</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <input type="text" id="adminSearchProd" placeholder="Buscar por código o nombre en la lista..." style="max-width:340px;" oninput="renderAdminProducts()" />
+          <div style="font-size:0.82rem; color:var(--muted);">
+            Editá el precio <strong>Efectivo</strong> y las cuotas se calculan solas (podés ajustarlas manualmente si querés).
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:78px;">Código</th>
+                <th>Nombre del Producto</th>
+                <th style="width:155px;">Categoría</th>
+                <th style="width:82px;" class="center">Un.</th>
+                <th style="width:135px;" class="num">Efectivo ($)</th>
+                <th style="width:135px;" class="num">Tarj 3 Cuotas ($)</th>
+                <th style="width:135px;" class="num">Tarj 6 Cuotas ($)</th>
+                <th style="width:46px;" class="center"></th>
+              </tr>
+            </thead>
+            <tbody id="adminProdTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- =========================================================
+     MODAL 1: CALCULADORA DE TECHO / PARED EN M2
+     ========================================================= -->
+<div class="modal-backdrop" id="modalTecho">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-family:'Fraunces',serif;">📐 Calculadora de Techo / Pared (m²)</h3>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('modalTecho')">✕</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div class="field">
+        <label>Ancho (metros)</label>
+        <input type="number" id="calcAncho" value="4" step="0.1" min="0.5" oninput="previewTecho()" />
+      </div>
+      <div class="field">
+        <label>Largo / Caída (metros)</label>
+        <input type="number" id="calcLargo" value="5" step="0.1" min="0.5" oninput="previewTecho()" />
+      </div>
+      <div class="field">
+        <label>Tipo de Machimbre</label>
+        <select id="calcMachimbre" onchange="previewTecho()">
+          <option value="A002">Machimbre de 1/2 ($ 8.000/m²)</option>
+          <option value="A003">Machimbre de 1" ($ 17.000/m²)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tirantes (cada 0,80 m)</label>
+        <select id="calcTirante" onchange="previewTecho()">
+          <option value="A042">Tirante 2x4 - Saligna Cep.</option>
+          <option value="A041">Tirante 2x6 - Saligna Cep.</option>
+          <option value="A006">Tirante 2x4 - Pino Cep.</option>
+          <option value="A001">Tirante 2x6 pino Cep.</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Aislante / Membrana</label>
+        <select id="calcAislante" onchange="previewTecho()">
+          <option value="A047">Aislante x 20 Mts 5mm</option>
+          <option value="A048">Aislante x 20 Mts 10mm</option>
+          <option value="A046">Ruberoid x Mts</option>
+          <option value="NONE">Sin aislante</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Desperdicio Machimbre (%)</label>
+        <input type="number" id="calcWaste" value="10" min="0" max="30" oninput="previewTecho()" />
+      </div>
+    </div>
+
+    <div id="techoPreviewBox" style="background:var(--wood-100); padding:12px; border-radius:10px; font-size:0.86rem; margin-bottom:14px;"></div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-secondary" onclick="closeModal('modalTecho')">Cancelar</button>
+      <button class="btn btn-primary" onclick="applyTechoToQuote()">✅ Cargar Materiales al Presupuesto</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 2: CALCULADORA DE CORTES Y APROVECHAMIENTO
+     ========================================================= -->
+<div class="modal-backdrop" id="modalCortes">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-family:'Fraunces',serif;">✂️ Calculadora de Cortes</h3>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('modalCortes')">✕</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Seleccionar Tirante / Tabla</label>
+        <select id="cutProdSelect" onchange="previewCortes()"></select>
+      </div>
+      <div class="field">
+        <label>Cantidad de piezas cortadas</label>
+        <input type="number" id="cutQty" value="10" min="1" oninput="previewCortes()" />
+      </div>
+      <div class="field">
+        <label>Largo de cada corte (metros)</label>
+        <input type="number" id="cutLen" value="1.80" step="0.05" min="0.1" oninput="previewCortes()" />
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Largo comercial de la barra entera (metros)</label>
+        <select id="cutStockLen" onchange="previewCortes()">
+          <option value="3.00">3,00 metros</option>
+          <option value="3.60">3,60 metros</option>
+          <option value="4.00" selected>4,00 metros</option>
+          <option value="4.20">4,20 metros</option>
+          <option value="4.80">4,80 metros</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="cortesPreviewBox" style="background:var(--wood-100); padding:12px; border-radius:10px; font-size:0.86rem; margin-bottom:14px;"></div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-secondary" onclick="closeModal('modalCortes')">Cancelar</button>
+      <button class="btn btn-primary" onclick="applyCortesToQuote()">✅ Agregar al Presupuesto</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 3: AUMENTO MASIVO DE PRECIOS
+     ========================================================= -->
+<div class="modal-backdrop" id="modalAumento">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-family:'Fraunces',serif;">📈 Aumento Masivo por Porcentaje</h3>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('modalAumento')">✕</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Categoría a actualizar</label>
+        <select id="bulkCat">
+          <option value="ALL">Toda la lista de precios</option>
+          <option value="Tirantes y Vigas">Tirantes y Vigas</option>
+          <option value="Tablas">Tablas</option>
+          <option value="Clavadores">Clavadores</option>
+          <option value="Machimbres y Placas">Machimbres y Placas</option>
+          <option value="Insumos y Flete">Insumos y Flete</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Porcentaje de variación (%)</label>
+        <input type="number" id="bulkPct" value="10" step="0.5" />
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-secondary" onclick="closeModal('modalAumento')">Cancelar</button>
+      <button class="btn btn-amber" onclick="applyBulkIncrease()">Aplicar Actualización</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 4: NUEVO PRODUCTO
+     ========================================================= -->
+<div class="modal-backdrop" id="modalNuevoProd">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-family:'Fraunces',serif;">➕ Agregar Producto al Catálogo</h3>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('modalNuevoProd')">✕</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Código</label>
+        <input type="text" id="newProdCode" placeholder="Ej: A055" />
+      </div>
+      <div class="field">
+        <label>Unidad de Medida</label>
+        <select id="newProdUm">
+          <option value="ML">ML (Metro Lineal)</option>
+          <option value="M2">M2 (Metro Cuadrado)</option>
+          <option value="Un">Un (Unidad)</option>
+          <option value="KG">KG (Kilogramo)</option>
+          <option value="BOLSA">BOLSA</option>
+          <option value="ROLLO">ROLLO</option>
+          <option value="LT">LT (Litro)</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Nombre del Producto</label>
+        <input type="text" id="newProdName" placeholder="Ej: Tirante 3x6 - Saligna Cep." />
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <select id="newProdCat">
+          <option value="Tirantes y Vigas">Tirantes y Vigas</option>
+          <option value="Tablas">Tablas</option>
+          <option value="Clavadores">Clavadores</option>
+          <option value="Machimbres y Placas">Machimbres y Placas</option>
+          <option value="Insumos y Flete">Insumos y Flete</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Precio Efectivo ($)</label>
+        <input type="number" id="newProdPrice" step="0.01" placeholder="0.00" />
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-secondary" onclick="closeModal('modalNuevoProd')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveNewProduct()">Guardar Producto</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =========================================================
+// DATOS INICIALES (54 PRODUCTOS EXACTOS DEL LISTADO)
+// =========================================================
+const DEFAULT_PRODUCTS = [
+  { code: "A001", name: "Tirante 2x6 pino Cep.", um: "ML", cat: "Tirantes y Vigas", ef: 5512.50, c3: 6339.38, c6: 6890.63 },
+  { code: "A002", name: "Machimbre de 1/2", um: "M2", cat: "Machimbres y Placas", ef: 8000.00, c3: 9200.00, c6: 10000.00 },
+  { code: "A003", name: "Machimbre de 1\"", um: "M2", cat: "Machimbres y Placas", ef: 17000.00, c3: 19550.00, c6: 21250.00 },
+  { code: "A004", name: "Vigas 3x8 - Pino Cep.", um: "ML", cat: "Tirantes y Vigas", ef: 8930.25, c3: 10269.79, c6: 11162.81 },
+  { code: "A005", name: "Vigas 3x6 - Pino Cep.", um: "ML", cat: "Tirantes y Vigas", ef: 6548.85, c3: 7531.18, c6: 8186.06 },
+  { code: "A006", name: "Tirante 2x4 - Pino Cep.", um: "ML", cat: "Tirantes y Vigas", ef: 4524.45, c3: 5203.12, c6: 5655.56 },
+  { code: "A007", name: "Clavadores 2x2 - Pino Cep.", um: "ML", cat: "Clavadores", ef: 1904.70, c3: 2190.41, c6: 2380.88 },
+  { code: "A008", name: "Clavadores 2x1 - Pino Cep.", um: "ML", cat: "Clavadores", ef: 952.56, c3: 1095.44, c6: 1190.70 },
+  { code: "A009", name: "Clavadores 2x3 - Pino Cep.", um: "ML", cat: "Clavadores", ef: 2700.00, c3: 3105.00, c6: 3375.00 },
+  { code: "A010", name: "Clavadores 1x1 - Pino Cep.", um: "ML", cat: "Clavadores", ef: 595.35, c3: 684.65, c6: 744.19 },
+  { code: "A011", name: "Tablas 1x3 Pino R.", um: "ML", cat: "Tablas", ef: 1249.50, c3: 1436.93, c6: 1561.88 },
+  { code: "A012", name: "Tablas 1x3 Pino Cep.", um: "ML", cat: "Tablas", ef: 1338.75, c3: 1539.56, c6: 1673.44 },
+  { code: "A013", name: "Tablas 1x4 Pino R.", um: "ML", cat: "Tablas", ef: 2143.05, c3: 2464.51, c6: 2678.81 },
+  { code: "A014", name: "Tablas 1x4 Pino Cep.", um: "ML", cat: "Tablas", ef: 2321.55, c3: 2669.78, c6: 2901.94 },
+  { code: "A015", name: "Tablas 1x6 Pino R.", um: "ML", cat: "Tablas", ef: 2500.05, c3: 2875.06, c6: 3125.06 },
+  { code: "A016", name: "Tablas 1x6 Pino Cep.", um: "ML", cat: "Tablas", ef: 2678.55, c3: 3080.33, c6: 3348.19 },
+  { code: "A017", name: "Clavadores 2x2 - Saligna R", um: "ML", cat: "Clavadores", ef: 1200.00, c3: 1380.00, c6: 1500.00 },
+  { code: "A018", name: "Clavadores 2x1 - Saligna R", um: "ML", cat: "Clavadores", ef: 800.00, c3: 920.00, c6: 1000.00 },
+  { code: "A019", name: "Clavadores 2x3 - Saligna R", um: "ML", cat: "Clavadores", ef: 2125.00, c3: 2443.75, c6: 2656.25 },
+  { code: "A020", name: "Tirante 2x6 pino R", um: "ML", cat: "Tirantes y Vigas", ef: 4935.00, c3: 5675.25, c6: 6168.75 },
+  { code: "A021", name: "Tirante 2x4 - Saligna R", um: "ML", cat: "Tirantes y Vigas", ef: 3000.00, c3: 3450.00, c6: 3750.00 },
+  { code: "A022", name: "Clavadores 2x2 - Saligna Cep.", um: "ML", cat: "Clavadores", ef: 1428.00, c3: 1642.20, c6: 1785.00 },
+  { code: "A023", name: "Clavadores 2x1 - Saligna Cep.", um: "ML", cat: "Clavadores", ef: 893.03, c3: 1026.98, c6: 1116.28 },
+  { code: "A024", name: "Clavadores 2x3 - Saligna Cep.", um: "ML", cat: "Clavadores", ef: 4524.45, c3: 5203.12, c6: 5655.56 },
+  { code: "A025", name: "Tirante 3x3 Saligna R.", um: "ML", cat: "Tirantes y Vigas", ef: 2520.00, c3: 2898.00, c6: 3150.00 },
+  { code: "A026", name: "Tirante 3x3 Saligna Cep.", um: "ML", cat: "Tirantes y Vigas", ef: 2532.60, c3: 2912.49, c6: 3165.75 },
+  { code: "A027", name: "Tablas de 1 x 3 Saligna Cep.", um: "ML", cat: "Tablas", ef: 863.26, c3: 992.75, c6: 1079.07 },
+  { code: "A028", name: "Tablas de 1 x 3 Saligna R.", um: "ML", cat: "Tablas", ef: 789.43, c3: 907.85, c6: 986.79 },
+  { code: "A029", name: "Tablas de 1 x 4 Saligna Cep.", um: "ML", cat: "Tablas", ef: 1130.85, c3: 1300.48, c6: 1413.56 },
+  { code: "A030", name: "Tablas de 1 x 4 Saligna R.", um: "ML", cat: "Tablas", ef: 1041.86, c3: 1198.14, c6: 1302.33 },
+  { code: "A031", name: "Tablas de 1 x 6 Saligna R.", um: "ML", cat: "Tablas", ef: 1577.10, c3: 1813.67, c6: 1971.38 },
+  { code: "A032", name: "Tablas de 1 x 6 Saligna Cep.", um: "ML", cat: "Tablas", ef: 1726.20, c3: 1985.13, c6: 2157.75 },
+  { code: "A033", name: "Tablas de 1 x 8 Saligna R.", um: "ML", cat: "Tablas", ef: 1934.10, c3: 2224.22, c6: 2417.63 },
+  { code: "A034", name: "Tablas de 1 x 8 Saligna Cep.", um: "ML", cat: "Tablas", ef: 2023.35, c3: 2326.85, c6: 2529.19 },
+  { code: "A035", name: "Clavadores 1x1 - Saligna Cep.", um: "ML", cat: "Clavadores", ef: 526.37, c3: 605.32, c6: 657.96 },
+  { code: "A036", name: "Clavadores 1x1 - Saligna R.", um: "ML", cat: "Clavadores", ef: 476.28, c3: 547.72, c6: 595.35 },
+  { code: "A037", name: "Tablas de 1/2\" x 6 Saligna", um: "ML", cat: "Tablas", ef: 803.72, c3: 924.28, c6: 1004.65 },
+  { code: "A038", name: "Bulin yesero 1/2 x 1\" R.", um: "ML", cat: "Clavadores", ef: 357.21, c3: 410.79, c6: 446.51 },
+  { code: "A039", name: "Bulin yesero 1/2 x 2\" R.", um: "ML", cat: "Clavadores", ef: 714.42, c3: 821.58, c6: 893.03 },
+  { code: "A040", name: "Tirante 2x6 - Saligna R.", um: "ML", cat: "Tirantes y Vigas", ef: 416.75, c3: 479.26, c6: 520.93 },
+  { code: "A041", name: "Tirante 2x6 - Saligna Cep.", um: "ML", cat: "Tirantes y Vigas", ef: 4607.40, c3: 5298.51, c6: 5759.25 },
+  { code: "A042", name: "Tirante 2x4 - Saligna Cep.", um: "ML", cat: "Tirantes y Vigas", ef: 3125.00, c3: 3593.75, c6: 3906.25 },
+  { code: "A043", name: "Tirante 2x4 - Saligna R.", um: "ML", cat: "Tirantes y Vigas", ef: 3000.00, c3: 3450.00, c6: 3750.00 },
+  { code: "A044", name: "Clavos - Medidas varias", um: "KG", cat: "Insumos y Flete", ef: 7000.00, c3: 8050.00, c6: 8750.00 },
+  { code: "A045", name: "Clavos de techo 3\" x 100 un.", um: "BOLSA", cat: "Insumos y Flete", ef: 8000.00, c3: 9200.00, c6: 10000.00 },
+  { code: "A046", name: "Ruberoid x Mts", um: "MT", cat: "Insumos y Flete", ef: 1050.00, c3: 1207.50, c6: 1312.50 },
+  { code: "A047", name: "Aislante x 20 Mts 5mm", um: "ROLLO", cat: "Insumos y Flete", ef: 35000.00, c3: 40250.00, c6: 43750.00 },
+  { code: "A048", name: "Aislante x 20 Mts 10mm", um: "ROLLO", cat: "Insumos y Flete", ef: 45000.00, c3: 51750.00, c6: 56250.00 },
+  { code: "A049", name: "Curador x 1Lt", um: "LT", cat: "Insumos y Flete", ef: 4000.00, c3: 4600.00, c6: 5000.00 },
+  { code: "A050", name: "Curador x 4Lt", um: "LT", cat: "Insumos y Flete", ef: 14000.00, c3: 16100.00, c6: 17500.00 },
+  { code: "A051", name: "Curador x 10Lt", um: "LT", cat: "Insumos y Flete", ef: 28000.00, c3: 32200.00, c6: 35000.00 },
+  { code: "A052", name: "Curador x 18Lt", um: "LT", cat: "Insumos y Flete", ef: 40000.00, c3: 46000.00, c6: 50000.00 },
+  { code: "A053", name: "Flete", um: "Un", cat: "Insumos y Flete", ef: 20000.00, c3: 20000.00, c6: 20000.00 },
+  { code: "A054", name: "Fenolico P 1,22 x 2,44 x 18mm", um: "Un", cat: "Machimbres y Placas", ef: 38000.00, c3: 43700.00, c6: 47500.00 },
+];
+
+const DEFAULT_SETTINGS = {
+  brandName: "Maderas Tierra Roja",
+  razonSocial: "Eugenio Zimmermann",
+  cuit: "20-24401546-9",
+  phone: "2241519795",
+  address: "Chascomús, Buenos Aires",
+  alias: "MADERAS.TIERRAROJA",
+  rate3: 15,
+  rate6: 25,
+  validDays: 5,
+  adminPass: "1234",
+  sheetUrl: ""
+};
+
+// =========================================================
+// ESTADO GLOBAL
+// =========================================================
+let products = JSON.parse(localStorage.getItem("mad_products_v3")) || structuredClone(DEFAULT_PRODUCTS);
+let settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem("mad_settings_v3")) || {}) };
+let historyList = JSON.parse(localStorage.getItem("mad_history_v3")) || [];
+let paymentMethod = "efectivo";
+let categoryFilter = "ALL";
+let adminUnlocked = false;
+
+let quoteRows = [
+  { id: 1, code: "A042", qty: 1, name: "Tirante 2x4 - Saligna Cep.", um: "ML", mts: 4 },
+  { id: 2, code: "A041", qty: 1, name: "Tirante 2x6 - Saligna Cep.", um: "ML", mts: 4 },
+  { id: 3, code: "", qty: 1, name: "", um: "", mts: 1 },
+  { id: 4, code: "", qty: 1, name: "", um: "", mts: 1 }
+];
+
+// =========================================================
+// UTILIDADES DE FORMATO
+// =========================================================
+function fmtMoney(val) {
+  const num = Number(val) || 0;
+  return "$ " + num.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function isMeasureUnit(um) {
+  return um === "ML" || um === "M2" || um === "MT";
+}
+
+function getUnitPrice(prod, method = paymentMethod) {
+  if (!prod) return 0;
+  if (method === "cuotas3") return Number(prod.c3) || 0;
+  if (method === "cuotas6") return Number(prod.c6) || 0;
+  return Number(prod.ef) || 0;
+}
+
+// =========================================================
+// INICIALIZACIÓN
+// =========================================================
+window.addEventListener("DOMContentLoaded", () => {
+  // Modo cliente vía URL (?modo=cliente)
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("modo") === "cliente") {
+    document.querySelector('[data-tab="historial"]').style.display = "none";
+    document.querySelector('[data-tab="admin"]').style.display = "none";
+  }
+
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("quoteDate").value = today;
+  updateValidDate();
+
+  const nextNum = String(historyList.length + 1).padStart(4, "0");
+  document.getElementById("quoteNumber").value = nextNum;
+
+  applySettingsToUI();
+  renderQuoteTable();
+  renderHistory();
+  populateCutProducts();
+  previewTecho();
+});
+
+function updateValidDate() {
+  const dStr = document.getElementById("quoteDate").value;
+  if (!dStr) return;
+  const d = new Date(dStr + "T12:00:00");
+  d.setDate(d.getDate() + (Number(settings.validDays) || 5));
+  document.getElementById("quoteValid").value = d.toISOString().split("T")[0];
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+  document.getElementById("view-" + tab).classList.add("active");
+  if (tab === "admin") loadAdminForm();
+}
+
+// =========================================================
+// RENDERIZADO DE TABLA DE PRESUPUESTO
+// =========================================================
+function setCategoryFilter(cat, el) {
+  categoryFilter = cat;
+  document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+  if (el) el.classList.add("active");
+  showToast(cat === "ALL" ? "Mostrando todos los artículos" : `Filtro activo: ${cat}`);
+}
+
+function setPaymentMethod(method) {
+  paymentMethod = method;
+  document.querySelectorAll(".pay-card").forEach(c => c.classList.remove("selected"));
+  document.getElementById("payCard-" + method).classList.add("selected");
+
+  const labels = { efectivo: "Efectivo", cuotas3: "Tarj 3 cuotas", cuotas6: "Tarj 6 cuotas" };
+  document.getElementById("lblPayModeSummary").textContent = labels[method];
+  document.getElementById("discountRow").style.display = method === "efectivo" ? "flex" : "none";
+
+  renderQuoteTable();
+}
+
+function addQuoteRow(prefill = null) {
+  const newId = Date.now() + Math.random();
+  if (prefill) {
+    quoteRows.push({ id: newId, ...prefill });
+  } else {
+    quoteRows.push({ id: newId, code: "", qty: 1, name: "", um: "", mts: 1 });
+  }
+  renderQuoteTable();
+}
+
+function removeQuoteRow(idx) {
+  if (quoteRows.length <= 1) {
+    quoteRows[0] = { id: Date.now(), code: "", qty: 1, name: "", um: "", mts: 1 };
+  } else {
+    quoteRows.splice(idx, 1);
+  }
+  renderQuoteTable();
+}
+
+function addFleteQuick() {
+  const flete = products.find(p => p.code === "A053");
+  if (!flete) return;
+  const emptyIdx = quoteRows.findIndex(r => !r.code && !r.name);
+  const item = { id: Date.now(), code: flete.code, qty: 1, name: flete.name, um: flete.um, mts: 1 };
+  if (emptyIdx >= 0) quoteRows[emptyIdx] = item;
+  else quoteRows.push(item);
+  renderQuoteTable();
+  showToast("🚚 Flete agregado al presupuesto");
+}
+
+function toggleDeliveryZone() {
+  const mode = document.getElementById("deliveryMode").value;
+  if (mode === "envio" && !quoteRows.some(r => r.code === "A053")) {
+    addFleteQuick();
+  }
+}
+
+function renderQuoteTable() {
+  const tbody = document.getElementById("quoteTbody");
+  tbody.innerHTML = "";
+
+  quoteRows.forEach((row, idx) => {
+    const prod = products.find(p => p.code === row.code);
+    const unitPrice = getUnitPrice(prod, paymentMethod);
+    const needsMeasure = prod ? isMeasureUnit(prod.um) : true;
+    const effectiveMts = needsMeasure ? (Number(row.mts) || 0) : 1;
+    const subtotal = prod ? (Number(row.qty) || 0) * effectiveMts * unitPrice : 0;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input type="text" value="${row.code}" readonly style="text-align:center; font-weight:700; padding:6px;" /></td>
+      <td><input type="number" min="0" step="1" value="${row.qty}" style="text-align:center; padding:6px;" oninput="updateRowField(${idx}, 'qty', this.value)" /></td>
+      <td>
+        <div class="prod-search-box">
+          <input type="text" value="${row.name.replace(/"/g, '&quot;')}" placeholder="Escribí tirante, tabla, machimbre, código..."
+            style="padding:6px 10px;"
+            onfocus="openAutocomplete(${idx}, this.value)"
+            oninput="openAutocomplete(${idx}, this.value)" />
+          <div class="autocomplete-list" id="ac-list-${idx}"></div>
+        </div>
+      </td>
+      <td><input type="text" value="${row.um}" readonly style="text-align:center; padding:6px;" /></td>
+      <td>
+        <input type="number" min="0" step="0.1" value="${needsMeasure ? row.mts : 1}"
+          ${!needsMeasure && prod ? "readonly title='Este artículo se vende por unidad/bulto'" : ""}
+          style="text-align:center; padding:6px;"
+          oninput="updateRowField(${idx}, 'mts', this.value)" />
+      </td>
+      <td class="num" style="font-weight:600;">${prod ? fmtMoney(unitPrice) : "$ 0,00"}</td>
+      <td class="num" style="font-weight:700; color:var(--wood-900);">${fmtMoney(subtotal)}</td>
+      <td class="center no-print">
+        <button class="btn btn-danger btn-sm" onclick="removeQuoteRow(${idx})" title="Quitar fila">✕</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  recalculateAll();
+}
+
+function updateRowField(idx, field, val) {
+  quoteRows[idx][field] = Number(val) || 0;
+  renderQuoteTable();
+}
+
+function openAutocomplete(idx, query) {
+  document.querySelectorAll(".autocomplete-list").forEach(el => el.classList.remove("open"));
+  quoteRows[idx].name = query;
+  const listEl = document.getElementById(`ac-list-${idx}`);
+  if (!listEl) return;
+
+  const q = query.trim().toLowerCase();
+  const filtered = products.filter(p => {
+    const matchCat = categoryFilter === "ALL" || p.cat === categoryFilter;
+    const matchTxt = !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q);
+    return matchCat && matchTxt;
+  }).slice(0, 18);
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="ac-item" style="color:var(--muted);">Sin coincidencias...</div>`;
+  } else {
+    listEl.innerHTML = filtered.map(p => `
+      <div class="ac-item" onmousedown="selectProductForRow(${idx}, '${p.code}')">
+        <div>
+          <span class="ac-code">${p.code}</span>
+          <strong style="margin-left:6px;">${p.name}</strong>
+          <span style="font-size:0.75rem; color:var(--muted);">(${p.um})</span>
+        </div>
+        <div class="ac-price">${fmtMoney(getUnitPrice(p, paymentMethod))}</div>
+      </div>
+    `).join("");
+  }
+  listEl.classList.add("open");
+}
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".prod-search-box")) {
+    document.querySelectorAll(".autocomplete-list").forEach(el => el.classList.remove("open"));
+  }
+});
+
+function selectProductForRow(idx, code) {
+  const prod = products.find(p => p.code === code);
+  if (!prod) return;
+  quoteRows[idx].code = prod.code;
+  quoteRows[idx].name = prod.name;
+  quoteRows[idx].um = prod.um;
+  if (!isMeasureUnit(prod.um)) quoteRows[idx].mts = 1;
+  else if (!quoteRows[idx].mts || quoteRows[idx].mts <= 0) quoteRows[idx].mts = 4;
+
+  // Si es la última fila, agregar una vacía abajo automáticamente
+  if (idx === quoteRows.length - 1) {
+    quoteRows.push({ id: Date.now(), code: "", qty: 1, name: "", um: "", mts: 1 });
+  }
+  renderQuoteTable();
+}
+
+function recalculateAll() {
+  let subEf = 0, sub3 = 0, sub6 = 0;
+
+  quoteRows.forEach(row => {
+    const prod = products.find(p => p.code === row.code);
+    if (!prod) return;
+    const qty = Number(row.qty) || 0;
+    const mts = isMeasureUnit(prod.um) ? (Number(row.mts) || 0) : 1;
+    subEf += qty * mts * prod.ef;
+    sub3 += qty * mts * prod.c3;
+    sub6 += qty * mts * prod.c6;
+  });
+
+  // Actualizar tarjetas comparativas de pago
+  document.getElementById("previewTotalEfectivo").textContent = fmtMoney(subEf);
+  document.getElementById("previewTotal3").textContent = fmtMoney(sub3);
+  document.getElementById("previewSub3").textContent = `3 cuotas de ${fmtMoney(sub3 / 3)}`;
+  document.getElementById("previewTotal6").textContent = fmtMoney(sub6);
+  document.getElementById("previewSub6").textContent = `6 cuotas de ${fmtMoney(sub6 / 6)}`;
+
+  const savedVs6 = sub6 - subEf;
+  document.getElementById("badgeSavings").textContent = savedVs6 > 0 ? `Ahorrás ${fmtMoney(savedVs6)}` : "Mejor precio";
+
+  const activeSub = paymentMethod === "efectivo" ? subEf : (paymentMethod === "cuotas3" ? sub3 : sub6);
+  document.getElementById("sumSubtotal").textContent = fmtMoney(activeSub);
+
+  const discPct = paymentMethod === "efectivo" ? (Number(document.getElementById("discountPercent").value) || 0) : 0;
+  const discAmt = activeSub * (discPct / 100);
+  document.getElementById("discountAmountRow").style.display = discAmt > 0 ? "flex" : "none";
+  document.getElementById("sumDiscount").textContent = `- ${fmtMoney(discAmt)}`;
+
+  const grandTotal = Math.max(0, activeSub - discAmt);
+  document.getElementById("sumGrandTotal").textContent = fmtMoney(grandTotal);
+
+  const instRow = document.getElementById("installmentDetailRow");
+  if (paymentMethod === "cuotas3") {
+    instRow.style.display = "flex";
+    document.getElementById("sumInstallmentText").textContent = `3 cuotas sin interés de ${fmtMoney(grandTotal / 3)}`;
+  } else if (paymentMethod === "cuotas6") {
+    instRow.style.display = "flex";
+    document.getElementById("sumInstallmentText").textContent = `6 cuotas fijas de ${fmtMoney(grandTotal / 6)}`;
+  } else {
+    instRow.style.display = "none";
+  }
+
+  const deposit = Number(document.getElementById("depositAmount").value) || 0;
+  const balRow = document.getElementById("balanceRow");
+  if (deposit > 0) {
+    balRow.style.display = "flex";
+    document.getElementById("sumBalance").textContent = fmtMoney(Math.max(0, grandTotal - deposit));
+  } else {
+    balRow.style.display = "none";
+  }
+}
+
+// =========================================================
+// CALCULADORA DE TECHO / PARED (M2)
+// =========================================================
+function previewTecho() {
+  const ancho = Number(document.getElementById("calcAncho").value) || 0;
+  const largo = Number(document.getElementById("calcLargo").value) || 0;
+  const waste = Number(document.getElementById("calcWaste").value) || 0;
+  const machCode = document.getElementById("calcMachimbre").value;
+  const tirCode = document.getElementById("calcTirante").value;
+  const aisCode = document.getElementById("calcAislante").value;
+
+  const area = ancho * largo;
+  const m2Mach = Math.ceil(area * (1 + waste / 100) * 10) / 10;
+  const cantTirantes = Math.ceil(ancho / 0.8) + 1;
+  const largoTirante = largo;
+
+  const pMach = products.find(p => p.code === machCode);
+  const pTir = products.find(p => p.code === tirCode);
+  const pAis = products.find(p => p.code === aisCode);
+
+  let html = `<strong>Superficie: ${area.toFixed(2)} m²</strong><br/>`;
+  html += `• ${pMach ? pMach.name : "Machimbre"}: <strong>${m2Mach} m²</strong> (incluye ${waste}% desperdicio)<br/>`;
+  html += `• ${pTir ? pTir.name : "Tirantes"}: <strong>${cantTirantes} unidades de ${largoTirante} m</strong> (${(cantTirantes * largoTirante).toFixed(1)} ML)<br/>`;
+  if (pAis) {
+    const qtyAis = pAis.um === "ROLLO" ? Math.ceil(area / 20) : Math.ceil(area);
+    html += `• ${pAis.name}: <strong>${qtyAis} ${pAis.um}</strong>`;
+  }
+  document.getElementById("techoPreviewBox").innerHTML = html;
+}
+
+function applyTechoToQuote() {
+  const ancho = Number(document.getElementById("calcAncho").value) || 0;
+  const largo = Number(document.getElementById("calcLargo").value) || 0;
+  const waste = Number(document.getElementById("calcWaste").value) || 0;
+  const machCode = document.getElementById("calcMachimbre").value;
+  const tirCode = document.getElementById("calcTirante").value;
+  const aisCode = document.getElementById("calcAislante").value;
+
+  const area = ancho * largo;
+  const m2Mach = Math.ceil(area * (1 + waste / 100) * 10) / 10;
+  const cantTirantes = Math.ceil(ancho / 0.8) + 1;
+
+  // Limpiar filas vacías antes de agregar
+  quoteRows = quoteRows.filter(r => r.code);
+
+  const pMach = products.find(p => p.code === machCode);
+  if (pMach) quoteRows.push({ id: Date.now() + 1, code: pMach.code, qty: 1, name: pMach.name, um: pMach.um, mts: m2Mach });
+
+  const pTir = products.find(p => p.code === tirCode);
+  if (pTir) quoteRows.push({ id: Date.now() + 2, code: pTir.code, qty: cantTirantes, name: pTir.name, um: pTir.um, mts: largo });
+
+  const pAis = products.find(p => p.code === aisCode);
+  if (pAis) {
+    const qtyAis = pAis.um === "ROLLO" ? Math.ceil(area / 20) : Math.ceil(area);
+    quoteRows.push({ id: Date.now() + 3, code: pAis.code, qty: qtyAis, name: pAis.name, um: pAis.um, mts: 1 });
+  }
+
+  quoteRows.push({ id: Date.now() + 4, code: "", qty: 1, name: "", um: "", mts: 1 });
+  renderQuoteTable();
+  closeModal("modalTecho");
+  showToast("✅ Materiales de techo/pared cargados");
+}
+
+// =========================================================
+// CALCULADORA DE CORTES Y APROVECHAMIENTO
+// =========================================================
+function populateCutProducts() {
+  const sel = document.getElementById("cutProdSelect");
+  sel.innerHTML = products.filter(p => p.um === "ML").map(p => `<option value="${p.code}">${p.code} - ${p.name}</option>`).join("");
+  previewCortes();
+}
+
+function previewCortes() {
+  const qty = Number(document.getElementById("cutQty").value) || 0;
+  const cutLen = Number(document.getElementById("cutLen").value) || 0;
+  const stockLen = Number(document.getElementById("cutStockLen").value) || 4;
+
+  if (cutLen > stockLen) {
+    document.getElementById("cortesPreviewBox").innerHTML = `<span style="color:var(--red-600); font-weight:700;">⚠️ El largo del corte (${cutLen} m) supera el largo de la barra comercial (${stockLen} m).</span>`;
+    return;
+  }
+
+  const cutsPerBar = Math.floor(stockLen / cutLen);
+  const barsNeeded = Math.ceil(qty / cutsPerBar);
+  const totalMl = barsNeeded * stockLen;
+  const wasteMl = totalMl - (qty * cutLen);
+
+  document.getElementById("cortesPreviewBox").innerHTML = `
+    • Entran <strong>${cutsPerBar} cortes</strong> de ${cutLen} m por cada barra de ${stockLen} m.<br/>
+    • Necesitás comprar: <strong>${barsNeeded} barras de ${stockLen} m</strong> (Total: <strong>${totalMl.toFixed(2)} ML</strong>).<br/>
+    • Sobrante total de recorte: ${wasteMl.toFixed(2)} m.
+  `;
+}
+
+function applyCortesToQuote() {
+  const code = document.getElementById("cutProdSelect").value;
+  const qty = Number(document.getElementById("cutQty").value) || 0;
+  const cutLen = Number(document.getElementById("cutLen").value) || 0;
+  const stockLen = Number(document.getElementById("cutStockLen").value) || 4;
+  if (cutLen > stockLen) return;
+
+  const cutsPerBar = Math.floor(stockLen / cutLen);
+  const barsNeeded = Math.ceil(qty / cutsPerBar);
+  const prod = products.find(p => p.code === code);
+  if (!prod) return;
+
+  quoteRows = quoteRows.filter(r => r.code);
+  quoteRows.push({ id: Date.now(), code: prod.code, qty: barsNeeded, name: prod.name, um: prod.um, mts: stockLen });
+  quoteRows.push({ id: Date.now() + 1, code: "", qty: 1, name: "", um: "", mts: 1 });
+  renderQuoteTable();
+  closeModal("modalCortes");
+  showToast(`✂️ Agregadas ${barsNeeded} barras de ${stockLen} m`);
+}
+
+// =========================================================
+// WHATSAPP, PDF, COPIAR ALIAS Y LINK CLIENTE
+// =========================================================
+function sendWhatsApp() {
+  const validItems = quoteRows.filter(r => r.code);
+  if (validItems.length === 0) {
+    showToast("⚠️ Agregá al menos un producto primero");
+    return;
+  }
+
+  const client = document.getElementById("clientName").value.trim() || "Cliente";
+  const qNum = document.getElementById("quoteNumber").value;
+  const payLabels = { efectivo: "Efectivo / Transferencia", cuotas3: "Tarjeta 3 Cuotas", cuotas6: "Tarjeta 6 Cuotas" };
+
+  let text = `*${settings.brandName.toUpperCase()}*
+`;
+  text += `📋 *Presupuesto N° ${qNum}*
+`;
+  text += `👤 Cliente: *${client}*
+`;
+  text += `💳 Condición: *${payLabels[paymentMethod]}*
+`;
+  text += `────────────────────
+`;
+
+  validItems.forEach(r => {
+    const prod = products.find(p => p.code === r.code);
+    const price = getUnitPrice(prod, paymentMethod);
+    const mts = isMeasureUnit(prod.um) ? r.mts : 1;
+    const sub = r.qty * mts * price;
+    const detail = isMeasureUnit(prod.um) ? `${r.qty} x ${mts}${prod.um}` : `${r.qty} ${prod.um}`;
+    text += `• *${prod.name}* (${detail}): *${fmtMoney(sub)}*
+`;
+  });
+
+  text += `────────────────────
+`;
+  text += `💰 *TOTAL: ${document.getElementById("sumGrandTotal").textContent}*
+`;
+
+  if (paymentMethod !== "efectivo") {
+    text += `📌 ${document.getElementById("sumInstallmentText").textContent}
+`;
+  }
+  const deposit = Number(document.getElementById("depositAmount").value) || 0;
+  if (deposit > 0) {
+    text += `💵 Seña: ${fmtMoney(deposit)} | Saldo: *${document.getElementById("sumBalance").textContent}*
+`;
+  }
+  text += `
+🏦 Alias para transferir: *${settings.alias}*
+`;
+  text += `📅 Presupuesto válido hasta el ${document.getElementById("quoteValid").value.split("-").reverse().join("/")}.`;
+
+  const rawPhone = document.getElementById("clientPhone").value.replace(/\D/g, "");
+  const targetPhone = rawPhone ? (rawPhone.startsWith("54") ? rawPhone : "549" + rawPhone) : "";
+  const url = `https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank");
+}
+
+function imprimirPresupuesto() {
+  document.getElementById("printCompanyName").textContent = settings.brandName;
+  document.getElementById("printCompanyMeta").textContent = `Razón Social: ${settings.razonSocial} · CUIT: ${settings.cuit} · ${settings.address}`;
+  document.getElementById("printQuoteNum").textContent = document.getElementById("quoteNumber").value;
+  document.getElementById("printDate").textContent = document.getElementById("quoteDate").value.split("-").reverse().join("/");
+  document.getElementById("printValidUntil").textContent = document.getElementById("quoteValid").value.split("-").reverse().join("/");
+  window.print();
+}
+
+function copyAlias() {
+  navigator.clipboard.writeText(settings.alias);
+  showToast(`📋 Alias copiado: ${settings.alias}`);
+}
+
+function copyClientCatalogLink() {
+  const baseUrl = window.location.href.split("?")[0];
+  const clientUrl = `${baseUrl}?modo=cliente`;
+  navigator.clipboard.writeText(clientUrl);
+  showToast("🔗 Enlace Vista Cliente copiado al portapapeles");
+}
+
+// =========================================================
+// HISTORIAL DE PRESUPUESTOS
+// =========================================================
+function saveQuoteToHistory() {
+  const items = quoteRows.filter(r => r.code);
+  if (items.length === 0) {
+    showToast("⚠️ No hay productos cargados para guardar");
+    return;
+  }
+  const entry = {
+    id: Date.now(),
+    number: document.getElementById("quoteNumber").value,
+    date: document.getElementById("quoteDate").value,
+    client: document.getElementById("clientName").value || "Sin nombre",
+    phone: document.getElementById("clientPhone").value,
+    paymentMethod,
+    totalText: document.getElementById("sumGrandTotal").textContent,
+    rows: structuredClone(items)
+  };
+  historyList.unshift(entry);
+  localStorage.setItem("mad_history_v3", JSON.stringify(historyList));
+  renderHistory();
+  showToast(`💾 Presupuesto N° ${entry.number} guardado en historial`);
+}
+
+function renderHistory() {
+  document.getElementById("histCount").textContent = historyList.length;
+  const cont = document.getElementById("historyContainer");
+  if (historyList.length === 0) {
+    cont.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Todavía no guardaste ningún presupuesto. Usá el botón <strong>Guardar en Historial</strong> desde la pestaña Presupuesto.</p>`;
+    return;
+  }
+  cont.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N°</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Condición</th>
+            <th class="num">Total</th>
+            <th class="center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${historyList.map((h, i) => `
+            <tr>
+              <td><strong>${h.number}</strong></td>
+              <td>${h.date.split("-").reverse().join("/")}</td>
+              <td>${h.client}</td>
+              <td>${h.paymentMethod === "efectivo" ? "Efectivo" : (h.paymentMethod === "cuotas3" ? "3 Cuotas" : "6 Cuotas")}</td>
+              <td class="num"><strong>${h.totalText}</strong></td>
+              <td class="center">
+                <button class="btn btn-secondary btn-sm" onclick="loadFromHistory(${i})">📂 Abrir</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteHistoryItem(${i})">✕</button>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function loadFromHistory(idx) {
+  const h = historyList[idx];
+  document.getElementById("quoteNumber").value = h.number;
+  document.getElementById("quoteDate").value = h.date;
+  document.getElementById("clientName").value = h.client;
+  document.getElementById("clientPhone").value = h.phone || "";
+  quoteRows = structuredClone(h.rows);
+  quoteRows.push({ id: Date.now(), code: "", qty: 1, name: "", um: "", mts: 1 });
+  setPaymentMethod(h.paymentMethod);
+  switchTab("simulador");
+  showToast(`📂 Presupuesto N° ${h.number} cargado`);
+}
+
+function deleteHistoryItem(idx) {
+  historyList.splice(idx, 1);
+  localStorage.setItem("mad_history_v3", JSON.stringify(historyList));
+  renderHistory();
+}
+
+function clearHistory() {
+  if (!confirm("¿Vaciar todo el historial de presupuestos?")) return;
+  historyList = [];
+  localStorage.setItem("mad_history_v3", JSON.stringify(historyList));
+  renderHistory();
+}
+
+function nuevoPresupuesto() {
+  document.getElementById("quoteNumber").value = String(historyList.length + 1).padStart(4, "0");
+  document.getElementById("clientName").value = "";
+  document.getElementById("clientCuit").value = "";
+  document.getElementById("clientPhone").value = "";
+  document.getElementById("clientAddress").value = "";
+  document.getElementById("discountPercent").value = 0;
+  document.getElementById("depositAmount").value = 0;
+  quoteRows = [
+    { id: 1, code: "", qty: 1, name: "", um: "", mts: 1 },
+    { id: 2, code: "", qty: 1, name: "", um: "", mts: 1 }
+  ];
+  renderQuoteTable();
+  showToast("✨ Presupuesto limpio listo para cargar");
+}
+
+// =========================================================
+// ADMINISTRACIÓN: DATOS COMERCIALES Y LISTA DE PRECIOS
+// =========================================================
+function unlockAdmin() {
+  const pass = document.getElementById("adminPassInput").value;
+  if (pass === settings.adminPass) {
+    adminUnlocked = true;
+    document.getElementById("adminLockCard").style.display = "none";
+    document.getElementById("adminUnlockedContent").style.display = "block";
+    loadAdminForm();
+    renderAdminProducts();
+    showToast("🔓 Panel de administración desbloqueado");
+  } else {
+    showToast("❌ Clave incorrecta");
+  }
+}
+
+function lockAdmin() {
+  adminUnlocked = false;
+  document.getElementById("adminPassInput").value = "";
+  document.getElementById("adminLockCard").style.display = "block";
+  document.getElementById("adminUnlockedContent").style.display = "none";
+}
+
+function loadAdminForm() {
+  document.getElementById("cfgBrandName").value = settings.brandName;
+  document.getElementById("cfgRazonSocial").value = settings.razonSocial;
+  document.getElementById("cfgCuit").value = settings.cuit;
+  document.getElementById("cfgPhone").value = settings.phone;
+  document.getElementById("cfgAddress").value = settings.address;
+  document.getElementById("cfgAlias").value = settings.alias;
+  document.getElementById("cfgRate3").value = settings.rate3;
+  document.getElementById("cfgRate6").value = settings.rate6;
+  document.getElementById("cfgValidDays").value = settings.validDays;
+  document.getElementById("cfgAdminPass").value = settings.adminPass;
+  document.getElementById("cfgSheetUrl").value = settings.sheetUrl || "";
+  updateSettingsPreview();
+}
+
+function updateSettingsPreview() {
+  const bName = document.getElementById("cfgBrandName").value || settings.brandName;
+  const rSoc = document.getElementById("cfgRazonSocial").value || settings.razonSocial;
+  const cuit = document.getElementById("cfgCuit").value || settings.cuit;
+  const alias = document.getElementById("cfgAlias").value || settings.alias;
+  document.getElementById("prevComercioLine").textContent = bName;
+  document.getElementById("prevComercioSub").textContent = `Razón Social: ${rSoc} · CUIT: ${cuit} · Alias: ${alias}`;
+}
+
+function saveSettings() {
+  settings.brandName = document.getElementById("cfgBrandName").value.trim() || DEFAULT_SETTINGS.brandName;
+  settings.razonSocial = document.getElementById("cfgRazonSocial").value.trim() || DEFAULT_SETTINGS.razonSocial;
+  settings.cuit = document.getElementById("cfgCuit").value.trim() || DEFAULT_SETTINGS.cuit;
+  settings.phone = document.getElementById("cfgPhone").value.trim();
+  settings.address = document.getElementById("cfgAddress").value.trim();
+  settings.alias = document.getElementById("cfgAlias").value.trim();
+  settings.rate3 = Number(document.getElementById("cfgRate3").value) || 15;
+  settings.rate6 = Number(document.getElementById("cfgRate6").value) || 25;
+  settings.validDays = Number(document.getElementById("cfgValidDays").value) || 5;
+  settings.adminPass = document.getElementById("cfgAdminPass").value.trim() || "1234";
+  settings.sheetUrl = document.getElementById("cfgSheetUrl").value.trim();
+
+  localStorage.setItem("mad_settings_v3", JSON.stringify(settings));
+  applySettingsToUI();
+  updateValidDate();
+  showToast("✅ Datos comerciales guardados");
+}
+
+function applySettingsToUI() {
+  document.getElementById("topBrandName").textContent = settings.brandName;
+  document.getElementById("topBrandSub").textContent = `CUIT ${settings.cuit} · ${settings.address}`;
+  document.getElementById("boxAliasText").textContent = `Alias: ${settings.alias}`;
+  document.getElementById("boxBankText").textContent = `Titular: ${settings.razonSocial} · CUIT ${settings.cuit}`;
+}
+
+function renderAdminProducts() {
+  const q = (document.getElementById("adminSearchProd").value || "").toLowerCase();
+  const tbody = document.getElementById("adminProdTbody");
+  tbody.innerHTML = "";
+
+  products.forEach((p, idx) => {
+    if (q && !p.name.toLowerCase().includes(q) && !p.code.toLowerCase().includes(q)) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${p.code}</strong></td>
+      <td><input type="text" value="${p.name.replace(/"/g, '&quot;')}" style="padding:5px 8px;" onchange="editProdField(${idx}, 'name', this.value)" /></td>
+      <td>
+        <select style="padding:5px 8px;" onchange="editProdField(${idx}, 'cat', this.value)">
+          ${["Tirantes y Vigas","Tablas","Clavadores","Machimbres y Placas","Insumos y Flete"].map(c => `<option value="${c}" ${p.cat===c?"selected":""}>${c}</option>`).join("")}
+        </select>
+      </td>
+      <td class="center"><strong>${p.um}</strong></td>
+      <td><input type="number" step="0.01" value="${p.ef}" style="text-align:right; padding:5px 8px; background:#fffdf5;" onchange="editProdCashPrice(${idx}, this.value)" /></td>
+      <td><input type="number" step="0.01" value="${p.c3}" style="text-align:right; padding:5px 8px;" onchange="editProdField(${idx}, 'c3', Number(this.value))" /></td>
+      <td><input type="number" step="0.01" value="${p.c6}" style="text-align:right; padding:5px 8px;" onchange="editProdField(${idx}, 'c6', Number(this.value))" /></td>
+      <td class="center"><button class="btn btn-danger btn-sm" onclick="deleteProduct(${idx})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function editProdCashPrice(idx, val) {
+  const ef = Number(val) || 0;
+  products[idx].ef = ef;
+  if (products[idx].code === "A053") {
+    products[idx].c3 = ef;
+    products[idx].c6 = ef;
+  } else {
+    products[idx].c3 = Math.round(ef * (1 + settings.rate3 / 100) * 100) / 100;
+    products[idx].c6 = Math.round(ef * (1 + settings.rate6 / 100) * 100) / 100;
+  }
+  saveProductsStorage();
+  renderAdminProducts();
+  renderQuoteTable();
+}
+
+function editProdField(idx, field, val) {
+  products[idx][field] = val;
+  saveProductsStorage();
+  renderQuoteTable();
+}
+
+function deleteProduct(idx) {
+  if (!confirm(`¿Eliminar ${products[idx].name}?`)) return;
+  products.splice(idx, 1);
+  saveProductsStorage();
+  renderAdminProducts();
+  renderQuoteTable();
+}
+
+function saveNewProduct() {
+  const code = document.getElementById("newProdCode").value.trim().toUpperCase();
+  const name = document.getElementById("newProdName").value.trim();
+  const um = document.getElementById("newProdUm").value;
+  const cat = document.getElementById("newProdCat").value;
+  const ef = Number(document.getElementById("newProdPrice").value) || 0;
+
+  if (!code || !name || ef <= 0) {
+    showToast("⚠️ Completá código, nombre y precio");
+    return;
+  }
+
+  products.push({
+    code,
+    name,
+    um,
+    cat,
+    ef,
+    c3: Math.round(ef * (1 + settings.rate3 / 100) * 100) / 100,
+    c6: Math.round(ef * (1 + settings.rate6 / 100) * 100) / 100
+  });
+  saveProductsStorage();
+  renderAdminProducts();
+  populateCutProducts();
+  closeModal("modalNuevoProd");
+  showToast(`✅ Producto ${code} agregado`);
+}
+
+function applyBulkIncrease() {
+  const cat = document.getElementById("bulkCat").value;
+  const pct = Number(document.getElementById("bulkPct").value) || 0;
+  if (pct === 0) return;
+
+  const factor = 1 + pct / 100;
+  products.forEach(p => {
+    if (cat === "ALL" || p.cat === cat) {
+      p.ef = Math.round(p.ef * factor * 100) / 100;
+      p.c3 = Math.round(p.c3 * factor * 100) / 100;
+      p.c6 = Math.round(p.c6 * factor * 100) / 100;
+    }
+  });
+  saveProductsStorage();
+  renderAdminProducts();
+  renderQuoteTable();
+  closeModal("modalAumento");
+  showToast(`📈 Precios actualizados (${pct > 0 ? "+" : ""}${pct}%)`);
+}
+
+async function syncFromGoogleSheet() {
+  const url = settings.sheetUrl || document.getElementById("cfgSheetUrl").value.trim();
+  if (!url) {
+    showToast("⚠️ Pegá primero el enlace CSV publicado de Google Sheets");
+    return;
+  }
+  try {
+    const res = await fetch(url);
+    const csv = await res.text();
+    const lines = csv.split(/\r?\n/).slice(1);
+    let updated = 0;
+    lines.forEach(line => {
+      const cols = line.split(",");
+      if (cols.length >= 4) {
+        const code = cols[0].trim().replace(/"/g, "");
+        const ef = parseFloat(cols[3].replace(/[^0-9.]/g, ""));
+        const prod = products.find(p => p.code === code);
+        if (prod && !isNaN(ef) && ef > 0) {
+          prod.ef = ef;
+          prod.c3 = Math.round(ef * (1 + settings.rate3 / 100) * 100) / 100;
+          prod.c6 = Math.round(ef * (1 + settings.rate6 / 100) * 100) / 100;
+          updated++;
+        }
+      }
+    });
+    saveProductsStorage();
+    renderAdminProducts();
+    renderQuoteTable();
+    showToast(`🔄 ${updated} precios sincronizados desde Google Sheets`);
+  } catch (err) {
+    showToast("❌ Error al leer el CSV de Google Sheets");
+  }
+}
+
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify({ settings, products, historyList }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "respaldo_maderera.json";
+  a.click();
+}
+
+function saveProductsStorage() {
+  localStorage.setItem("mad_products_v3", JSON.stringify(products));
+}
+
+// =========================================================
+// MODALES
+// =========================================================
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+</script>
+</body>
+</html>
